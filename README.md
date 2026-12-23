@@ -119,7 +119,7 @@ results/    原始實驗紀錄，只存在本機，不進 git
 .venv314/bin/python -m unittest
 ```
 
-解碼邏輯的測試在 CPU 上執行，因為 M5 GPU 一次算多列時精度較低，會讓近似同分的 token 翻轉。
+解碼邏輯的測試在 CPU 上執行，因為測試用的 float32 小模型在 M5 GPU 上，多列矩陣乘法預設以較低的 TF32 精度計算，會讓近似同分的 token 翻轉。設定 `MLX_ENABLE_TF32=0` 可關閉。這不適用於 bfloat16 的 9B。
 
 ## 繼續開發
 

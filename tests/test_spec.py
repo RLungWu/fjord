@@ -7,8 +7,8 @@ from tests.test_cache import Template, engine, tiny
 class Spec(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        # On the M5 GPU, multi-row matmul is less precise than single-row, which flips near ties.
-        # The CPU has no such gap, so any difference here is a logic error.
+        # This model is float32. The M5 GPU runs multi-row float32 matmul at TF32 precision by
+        # default, which flips near ties. The CPU does not, so any difference here is a logic error.
         import mlx.core as mx
         cls.addClassCleanup(mx.set_default_device, mx.default_device())
         mx.set_default_device(mx.cpu)
