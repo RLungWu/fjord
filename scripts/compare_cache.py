@@ -1,6 +1,6 @@
-"""Run every full-suite task once with and once without state reuse, on one set of weights.
+"""Run every full-suite task once per engine on one set of weights.
 
-Usage: python -m scripts.compare_cache VARIANT
+Usage: python -m scripts.compare_cache VARIANT [BASELINE CANDIDATE]   (default own cached)
 Order alternates by task. Reports token parity per turn and paired task time.
 """
 import json
@@ -13,10 +13,10 @@ from fjord.agent import CALC_RULES, ID_RULES, RULES, run
 from fjord.backend import NINE
 from fjord.grading import CASES, grade
 from fjord.host import Watch, doctor, load_guard, memory
-from fjord.loop import Cached, Own
+from fjord.loop import Cached, Own, Spec
 
 
-def main(variant):
+def main(variant, base="own", new="cached"):
     rules, calculator = dict(A=(RULES, False), calc=(CALC_RULES, True), calcid=(ID_RULES, "ids"))[variant]
     host = doctor()
     if host["pressure"] != "normal" or host["swap_mib"] is None:
@@ -27,14 +27,16 @@ def main(variant):
     watch = Watch(host)
     watch.start()
     own = Own(NINE, False, watch)
-    cached = Cached.__new__(Cached)
-    cached.__dict__.update(own.__dict__)
     guard = load_guard(host, memory())
-    (out/"config.json").write_text(json.dumps(dict(host=host, status="measured", variant=variant,
+    (out/"config.json").write_text(json.dumps(dict(host=host, status="measured", variant=variant, engines=[base, new],
                                                    load_s=own.load_s, **guard), indent=2))
     if guard["halt_reason"]:
         sys.exit(guard["halt_reason"])
-    engines = dict(own=own, cached=cached)
+    engines = {}
+    for name in (base, new):
+        cls = dict(own=Own, cached=Cached, spec=Spec)[name]
+        engines[name] = cls.__new__(cls)
+        engines[name].__dict__.update(own.__dict__)
 
     def task(name, case):
         own.mx.reset_peak_memory()
@@ -51,7 +53,7 @@ def main(variant):
         order = list(engines) if i % 2 == 0 else list(engines)[::-1]
         got = {name: task(name, case) for name in order}
         ids = {name: [t["output_ids"] for t in got[name]["turns"]] for name in engines}
-        row = dict(case=case, first=order[0], same_ids=ids["own"] == ids["cached"], **got)
+        row = dict(case=case, first=order[0], same_ids=ids[base] == ids[new], **got)
         rows.append(row)
         with (out/"pairs.jsonl").open("a") as f:
             print(json.dumps(row, ensure_ascii=False), file=f)

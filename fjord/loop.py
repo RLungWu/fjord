@@ -4,7 +4,8 @@ Shapes: prompt IDs [T] become a batch of one, [1, T]. The model returns logits [
 and only the last position [1, V] picks the next token.
 
 Own computes every prompt from scratch. Cached keeps one snapshot of the layer state
-inside a task and resumes from it on the next turn.
+inside a task and resumes from it on the next turn. Spec also guesses upcoming tokens and
+checks them in the same pass.
 """
 import time
 from .backend import MLX, answer_text
@@ -55,26 +56,19 @@ def common_prefix(a, b):
     return n
 
 
-def generate(mx, model, prompt, stop_ids, budget, timing, check=lambda: None,
-             state=None, done=0, mark=None, save=None):
-    """Yield (token_id, finish_reason). The stop token is yielded and counted.
+def prefill(mx, model, prompt, timing, check, state=None, done=0, mark=None, save=None):
+    """Return (state, tail). The caller runs the tail, whose last position picks the first token.
 
     state already covers prompt[:done]. With mark, save() runs once state covers exactly
     prompt[:mark], and the rest of the prompt goes through in one step. Without mark the
-    split matches MLX-LM. timing receives prefill_s, the time before that last step.
+    split matches MLX-LM. timing receives prefill_s, the time before the tail.
     """
-    if not prompt or budget < 1:
-        raise ValueError("empty prompt or budget")
     if state is None:
         state, done = new_state(model), 0
     split = len(prompt)-1 if mark is None else mark
     if not done <= split < len(prompt):
         raise ValueError("invalid prompt split")
     start = time.monotonic()
-
-    def step(tokens):  # [1, n] -> greedy ID, shape [1]
-        return mx.argmax(model(tokens, cache=state)[:, -1, :], axis=-1)
-
     # Prefill needs only the layer state. MLX is lazy, so the unused logits never run.
     body = prompt[done:split]
     for i in range(0, len(body), PREFILL):
@@ -83,10 +77,21 @@ def generate(mx, model, prompt, stop_ids, budget, timing, check=lambda: None,
         mx.eval([c.state for c in state])
         mx.clear_cache()
     timing["prefill_s"] = time.monotonic() - start
-
     if save:
         save(state)
-    token = step(mx.array(prompt[split:])[None])
+    return state, mx.array(prompt[split:])[None]
+
+
+def generate(mx, model, prompt, stop_ids, budget, timing, check=lambda: None, **reuse):
+    """Yield (token_id, finish_reason). The stop token is yielded and counted."""
+    if not prompt or budget < 1:
+        raise ValueError("empty prompt or budget")
+    state, tail = prefill(mx, model, prompt, timing, check, **reuse)
+
+    def step(tokens):  # [1, n] -> greedy ID, shape [1]
+        return mx.argmax(model(tokens, cache=state)[:, -1, :], axis=-1)
+
+    token = step(tail)
     mx.async_eval(token)
     for n in range(1, budget+1):
         # Queue the next step before reading this one, so the GPU does not wait for Python.
@@ -104,7 +109,81 @@ def generate(mx, model, prompt, stop_ids, budget, timing, check=lambda: None,
         token = following
 
 
+class Lookup:
+    """Guess the next tokens by copying what followed the latest earlier match.
+
+    Maps each 1 to 3 token sequence to the position after its most recent occurrence that
+    already has a continuation. Appending and looking up take constant time.
+    """
+    def __init__(self, tokens, longest=3):
+        self.longest, self.tokens, self.after = longest, [], {}
+        for token in tokens:
+            self.append(token)
+
+    def append(self, token):
+        at = len(self.tokens)
+        for n in range(1, min(self.longest, at)+1):
+            self.after[tuple(self.tokens[at-n:])] = at
+        self.tokens.append(token)
+
+    def guess(self, count):
+        for n in range(min(self.longest, len(self.tokens)), 0, -1):
+            at = self.after.get(tuple(self.tokens[-n:]))
+            if at is not None:
+                return self.tokens[at:at+count]
+        return []
+
+
+WIDTH = 3  # On the M5, one pass over 1 to 3 tokens costs the same. 4 and up cost more.
+
+
+def speculate(mx, model, prompt, stop_ids, budget, timing, check=lambda: None, **reuse):
+    """Same contract as generate. Every yielded token is the model's own greedy choice.
+
+    pending holds chosen tokens the state does not cover yet, usually one. A pass runs
+    pending + guess and gives the greedy choice after each position. Linear layers cannot
+    rewind to the middle of a pass, so one wrong guess rewinds the whole pass and its valid
+    tokens stay pending. At WIDTH no guess is added, so that pass always commits.
+    """
+    if not prompt or budget < 1:
+        raise ValueError("empty prompt or budget")
+    state, tail = prefill(mx, model, prompt, timing, check, **reuse)
+    chosen = mx.argmax(model(tail, cache=state)[:, -1, :], axis=-1).item()
+    # Commit the prompt's state. The snapshots below refer to these arrays.
+    mx.eval([c.state for c in state])
+    seen = Lookup(prompt)
+    timing.update(passes=0, guessed=0, accepted=0)
+    count, pending, fresh, committed = 0, [], [chosen], True
+    while True:
+        for token in fresh:
+            count += 1
+            stop = "stop" if token in stop_ids else "length" if count == budget else None
+            yield token, stop
+            if stop:
+                return
+            seen.append(token)
+        check()
+        # After a commit the state covers all but the newest token. After a rewind it covers none of them.
+        pending = fresh[-1:] if committed else pending+fresh
+        guess = seen.guess(min(WIDTH-len(pending), budget-count-1)) if len(pending) < WIDTH else []
+        saved = snapshot(state) if guess else None
+        logits = model(mx.array([pending+guess]), cache=state)  # [1, pending+guess, V]
+        after = mx.argmax(logits[0, len(pending)-1:], axis=-1)  # [1+guess]
+        mx.eval(after, [c.state for c in state])
+        after = after.tolist()
+        good = common_prefix(guess, after)
+        timing["passes"] += 1
+        timing["guessed"] += len(guess)
+        timing["accepted"] += good
+        fresh = after[:good+1]
+        committed = good == len(guess)
+        if not committed:
+            restore(state, saved)
+
+
 class Own(MLX):
+    loop = staticmethod(generate)
+
     def __init__(self, path, four_bit=False, watch=None):
         super().__init__(path, four_bit, watch)
         self.stop_ids = frozenset(self.tokenizer.eos_token_ids)
@@ -113,7 +192,7 @@ class Own(MLX):
         return self.tokenizer.decode(ids, skip_special_tokens=False, clean_up_tokenization_spaces=False)
 
     def resume(self, messages, prompt, metrics):
-        """Extra arguments for generate."""
+        """Extra arguments for prefill."""
         return {}
 
     def reply(self, messages, budget, metrics):
@@ -125,9 +204,10 @@ class Own(MLX):
         ids = metrics["output_ids"]
         extra = self.resume(messages, prompt, metrics)
         # Process-local wired memory hint, as MLX-LM does. It does not touch the system limit.
-        old = mx.set_wired_limit(mx.device_info()["max_recommended_working_set_size"])
+        # The CPU device reports no such size, then the limit stays 0, its default.
+        old = mx.set_wired_limit(mx.device_info().get("max_recommended_working_set_size", 0))
         try:
-            for token, stop in generate(mx, self.model, prompt, self.stop_ids, budget, metrics,
+            for token, stop in self.loop(mx, self.model, prompt, self.stop_ids, budget, metrics,
                                         self.watch.check if self.watch else lambda: None, **extra):
                 elapsed = time.monotonic() - start
                 ids.append(token)
@@ -183,3 +263,7 @@ class Cached(Own):
         def save(current):
             self.saved = (prompt[:mark], current, snapshot(current))
         return dict(state=state, done=done, mark=mark, save=save)
+
+
+class Spec(Cached):
+    loop = staticmethod(speculate)
