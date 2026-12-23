@@ -29,16 +29,22 @@
 
 ## 執行與驗證
 
-1. 使用現有 .venv314、bin/fjord 和本機 HF 快取。實測前先執行 `.venv314/bin/python -m unittest`（上次 24 項通過）、`bin/fjord doctor`、`.venv314/bin/python scripts/check_9b.py`。9B revision 8b2b98c00a6b4d291155e4890773ca8f769aee53 已核准並下載，無需 --four-bit。35B 未獲下載授權。勿啟用遠端模型程式碼、勿改系統記憶體限制。
+1. 使用現有 .venv314、bin/fjord 和本機 HF 快取。實測前先執行 `.venv314/bin/python -m unittest`（上次 34 項通過）、`bin/fjord doctor`、`.venv314/bin/python scripts/check_9b.py`。9B revision 8b2b98c00a6b4d291155e4890773ca8f769aee53 已核准並下載，無需 --four-bit。35B 未獲下載授權。勿啟用遠端模型程式碼、勿改系統記憶體限制。
 2. 實測命令為 `bin/fjord bench --model 9b --suite full --calculator compare` 或 `compare-ids`，每輪 192 筆，實測分別約 20 與 28 分鐘。不要同時跑兩個模型，會影響記憶體與計時。
 3. 中斷後加 `--resume SESSION [SESSION ...]` 續跑，資料夾依時間順序列出。程式會核對設定、題序、評分和計算機輸出，不一致即停。含 watch_stop 的紀錄會被拒絕，需人工處理，不要直接改原始檔。
 4. 合併用 `.venv314/bin/python -m fjord.resume TARGET.jsonl SESSION ...`，只寫新檔。分析用 `-m fjord.paired <JSONL>` 和 `-m fjord.diagnose <JSONL>`。CLI 有錯題會回傳 1，需檢查筆數與 halt 原因分辨中止。
 5. 固定條件為 6 次工具、1024 生成 tokens、180 秒、greedy、thinking off、每題三次。不要跳過壓力或 swap 保護。保留 A、calc、calcid 作為可切回的基準。
 6. 相關檔案有 fjord/tools.py（計算工具，無 eval）、agent.py（提示和執行器）、grading.py（精確分數評分）、resume.py（續跑與合併）、paired.py（配對分析）、diagnose.py（離線重算）、scripts/build_cases.py（已產生資料，勿覆寫）。Mock 不會主動用 Calculator，另有腳本測試。
 
-## 可能的下一步（等使用者決定）
+## 主線：從底層往上自建，並找出 M5 Air 極限
 
-先建立未檢視過的新題組，再比較 calcid 與由執行器依已讀 CSV 決定性排序並帶出來源的工具。另一個方向是跨回合 KV 重用，以減少重複處理提示的時間。
+使用者已確認這是真正目標，工具格式實驗屬支線。原先提議的新題組仍是先不用。
+
+1. 已完成：自己的生成迴圈 fjord/loop.py，用 `--engine own` 開啟。111 組與 MLX-LM 逐 token 相同，比對工具為 scripts/compare_engines.py。
+2. 已完成：跨回合快取，用 `--engine cached` 開啟。每題中位時間 7.35 → 5.83 秒。31/32 題與無快取版逐 token 相同，extra21 因提示切段的數值差異而不同，已確認不是快照錯誤。成績須與其他引擎分開記錄，勿把 24/32 對 23/32 當成提升。比對工具為 scripts/compare_cache.py 與 split_margin.py。
+3. 已完成：上下文量測 scripts/context_limit.py，2K 至 128K 全部跑完且答對，未觸發保護，峰值 11.18 GB。128K 冷啟動 439 秒，快取後下一回合 1.3 秒。16K 同長度越跑越慢，長度與持續負載尚未分離，32K 以上只有一次。量測前請使用者先關閉瀏覽器。
+4. 已完成：持續負載 scripts/sustained.py。冷機 8K 提示約 745 tokens/s、生成 25 tokens/s，約 80 秒後降速，十分鐘穩定在 492 與 19.7，閒置一分鐘完全恢復。熱機時 8K 至 32K 提示速度幾乎不變。比較速度時要交錯，或先閒置降溫。
+5. 使用者對下載 35B 3-bit（16.1 GB）回覆先不用，未經要求不要下載。不需下載的下一步候選為受限解碼、自寫模型前向計算、Metal kernel。
 
 ## 先前實驗與硬體問題
 

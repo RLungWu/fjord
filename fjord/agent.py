@@ -50,6 +50,8 @@ def run(model, root, rules=RULES, timeout=180, emit=lambda x: None, calculator=F
     old = signal.signal(signal.SIGALRM, alarm)
     signal.setitimer(signal.ITIMER_REAL, timeout)
     try:
+        # Cached model state never crosses a task boundary.
+        getattr(model, "reset", lambda: None)()
         with Shelf(root) as shelf:
             while remaining:
                 metrics = dict(input_tokens=None, output_tokens=None)

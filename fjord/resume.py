@@ -41,6 +41,9 @@ def check_config(folders, meta, after_load=False):
             continue
         fields = BEFORE_LOAD if meta["status"] == "measured" else BEFORE_LOAD[:6]
         same(old, meta, fields, folder)
+        # Sessions recorded before the engine option all used MLX-LM.
+        if old.get("engine", "mlx-lm") != meta.get("engine", "mlx-lm"):
+            raise ValueError(f"{folder}: engine differs")
         same(old["host"], meta["host"], HOST, folder)
 
 

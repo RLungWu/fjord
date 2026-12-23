@@ -39,6 +39,7 @@ def main():
     parser.add_argument("--thinking", choices=["off","on","compare"], default="off")
     parser.add_argument("--suite",choices=["core","full"],default="core")
     parser.add_argument("--calculator",choices=["off","on","ids","compare","compare-ids"],default="off")
+    parser.add_argument("--engine",choices=["mlx-lm","own","cached"],default="mlx-lm",help="generation loop for live models")
     parser.add_argument("--resume",type=Path,nargs="+",metavar="SESSION",
                         help="earlier session folders in order, finished jobs are verified and skipped")
     args = parser.parse_args()
@@ -53,6 +54,8 @@ def main():
         parser.error("thinking requires live A tool tasks, compare requires bench")
     if args.context and (args.command!="bench" or not args.model):
         parser.error("--context requires bench --model")
+    if args.engine!="mlx-lm" and not args.model:
+        parser.error("--engine requires --model")
     if args.four_bit and not args.model:
         parser.error("--four-bit requires --model")
     if args.model == Path("9b"):
@@ -73,7 +76,7 @@ def main():
     meta = dict(host=host,suite=args.suite,calculator=args.calculator, status="measured" if live else "simulated", load_s=None,
                 model=str(args.model.resolve()) if live else "mock", greedy=True, thinking=args.thinking)
     if live:
-        meta.update(cache_limit_mib=64, runtime_quantization=args.four_bit)
+        meta.update(cache_limit_mib=64, runtime_quantization=args.four_bit, engine=args.engine)
     prompts = {}
     if args.resume:
         try:
@@ -100,7 +103,8 @@ def main():
         watch = Watch(host)
         watch.start()
         (out/"config.json").write_text(json.dumps(meta,indent=2))
-        model = MLX(args.model, args.four_bit, watch)
+        from .loop import Own, Cached
+        model = {"mlx-lm":MLX,"own":Own,"cached":Cached}[args.engine](args.model, args.four_bit, watch)
         after = memory()
         if after["pressure"] == "warning":
             import time
