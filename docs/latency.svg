@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 340" font-family="system-ui,sans-serif" fill="#17354a"><rect width="800" height="340" rx="14" fill="#f3f7fa"/>
+<text x="24" y="32" font-size="19">Task latency · seconds · M5 Air / 24 GB · Qwen3.5-9B 4-bit</text>
+<text x="24" y="67" font-size="18">own → cached   /   32 paired tasks</text>
+<text x="24" y="95" font-size="16">own</text>
+<rect x="94" y="81" width="213.13820787500117" height="16" rx="3" fill="#496789"/>
+<text x="317.13820787500117" y="95" font-size="16">7.350</text>
+<text x="24" y="127" font-size="16">cached</text>
+<rect x="94" y="113" width="169.00443703201063" height="16" rx="3" fill="#007971"/>
+<text x="273.0044370320106" y="127" font-size="16">5.828</text>
+<text x="24" y="162" font-size="15">Time saved per task (%)</text>
+<rect x="24" y="226.7275518875534" width="8" height="45.272448112446604" fill="#007971"><title>demo 18.1%</title></rect>
+<rect x="35" y="210.35115189834187" width="8" height="61.64884810165813" fill="#007971"><title>tie 24.7%</title></rect>
+<rect x="46" y="226.74910556553024" width="8" height="45.25089443446976" fill="#007971"><title>ratio 18.1%</title></rect>
+<rect x="57" y="217.62187607732966" width="8" height="54.378123922670355" fill="#007971"><title>multi 21.8%</title></rect>
+<rect x="68" y="217.20689003036682" width="8" height="54.79310996963319" fill="#007971"><title>empty 21.9%</title></rect>
+<rect x="79" y="229.3146568139307" width="8" height="42.68534318606932" fill="#007971"><title>extra01 17.1%</title></rect>
+<rect x="90" y="232.06946737741515" width="8" height="39.93053262258486" fill="#007971"><title>extra02 16.0%</title></rect>
+<rect x="101" y="220.65295141471958" width="8" height="51.34704858528042" fill="#007971"><title>extra03 20.5%</title></rect>
+<rect x="112" y="232.02987375499015" width="8" height="39.970126245009865" fill="#007971"><title>extra04 16.0%</title></rect>
+<rect x="123" y="201.94894665069347" width="8" height="70.05105334930653" fill="#007971"><title>extra05 28.0%</title></rect>
+<rect x="134" y="231.83369512438549" width="8" height="40.16630487561451" fill="#007971"><title>extra06 16.1%</title></rect>
+<rect x="145" y="223.82020244902128" width="8" height="48.179797550978705" fill="#007971"><title>extra07 19.3%</title></rect>
+<rect x="156" y="234.54377249575083" width="8" height="37.45622750424918" fill="#007971"><title>extra08 15.0%</title></rect>
+<rect x="167" y="216.02125954460328" width="8" height="55.97874045539672" fill="#007971"><title>extra09 22.4%</title></rect>
+<rect x="178" y="229.5582107815125" width="8" height="42.441789218487486" fill="#007971"><title>extra10 17.0%</title></rect>
+<rect x="189" y="226.64446954578193" width="8" height="45.35553045421808" fill="#007971"><title>extra11 18.1%</title></rect>
+<rect x="200" y="222.28552579769482" width="8" height="49.71447420230518" fill="#007971"><title>extra12 19.9%</title></rect>
+<rect x="211" y="226.71655459837808" width="8" height="45.28344540162191" fill="#007971"><title>extra13 18.1%</title></rect>
+<rect x="222" y="221.65831597778532" width="8" height="50.34168402221469" fill="#007971"><title>extra14 20.1%</title></rect>
+<rect x="233" y="218.79986740396396" width="8" height="53.20013259603604" fill="#007971"><title>extra15 21.3%</title></rect>
+<rect x="244" y="219.0327119641475" width="8" height="52.96728803585252" fill="#007971"><title>extra16 21.2%</title></rect>
+<rect x="255" y="229.74173283480476" width="8" height="42.258267165195235" fill="#007971"><title>extra17 16.9%</title></rect>
+<rect x="266" y="211.5882815804439" width="8" height="60.41171841955611" fill="#007971"><title>extra18 24.2%</title></rect>
+<rect x="277" y="228.81380734135644" width="8" height="43.18619265864355" fill="#007971"><title>extra19 17.3%</title></rect>
+<rect x="288" y="192.4910637925197" width="8" height="79.50893620748032" fill="#007971"><title>extra20 31.8%</title></rect>
+<rect x="299" y="193.03198563233417" width="8" height="78.96801436766582" fill="#007971"><title>extra21 31.6%</title></rect>
+<rect x="310" y="206.0046297459883" width="8" height="65.9953702540117" fill="#007971"><title>extra22 26.4%</title></rect>
+<rect x="321" y="199.84951756389057" width="8" height="72.15048243610941" fill="#007971"><title>extra23 28.9%</title></rect>
+<rect x="332" y="231.71639984389935" width="8" height="40.28360015610063" fill="#007971"><title>extra24 16.1%</title></rect>
+<rect x="343" y="237.9361154416263" width="8" height="34.0638845583737" fill="#007971"><title>extra25 13.6%</title></rect>
+<rect x="354" y="220.08501968496557" width="8" height="51.91498031503442" fill="#007971"><title>extra26 20.8%</title></rect>
+<rect x="365" y="213.16776157597855" width="8" height="58.83223842402146" fill="#007971"><title>extra27 23.5%</title></rect>
+<path d="M24 272.0h350" stroke="#9cb1be" stroke-dasharray="3 4"/>
+<text x="376" y="276.0" font-size="12">0</text>
+<path d="M24 222.0h350" stroke="#9cb1be" stroke-dasharray="3 4"/>
+<text x="376" y="226.0" font-size="12">20</text>
+<path d="M24 172.0h350" stroke="#9cb1be" stroke-dasharray="3 4"/>
+<text x="376" y="176.0" font-size="12">40</text>
+<text x="414" y="67" font-size="18">cached → spec   /   32 paired tasks</text>
+<text x="414" y="95" font-size="16">cached</text>
+<rect x="484" y="81" width="145.05285490697133" height="16" rx="3" fill="#496789"/>
+<text x="639.0528549069713" y="95" font-size="16">5.002</text>
+<text x="414" y="127" font-size="16">spec</text>
+<rect x="484" y="113" width="115.51606551598161" height="16" rx="3" fill="#007971"/>
+<text x="609.5160655159816" y="127" font-size="16">3.983</text>
+<text x="414" y="162" font-size="15">Time saved per task (%)</text>
+<rect x="414" y="221.05078045804814" width="8" height="50.94921954195186" fill="#007971"><title>demo 20.4%</title></rect>
+<rect x="425" y="234.60676117490874" width="8" height="37.39323882509127" fill="#007971"><title>tie 15.0%</title></rect>
+<rect x="436" y="218.06367616684105" width="8" height="53.93632383315894" fill="#007971"><title>ratio 21.6%</title></rect>
+<rect x="447" y="218.43239724275324" width="8" height="53.56760275724675" fill="#007971"><title>multi 21.4%</title></rect>
+<rect x="458" y="223.66569920899147" width="8" height="48.33430079100854" fill="#007971"><title>empty 19.3%</title></rect>
+<rect x="469" y="224.06152795302614" width="8" height="47.93847204697385" fill="#007971"><title>extra01 19.2%</title></rect>
+<rect x="480" y="215.62492774524827" width="8" height="56.37507225475172" fill="#007971"><title>extra02 22.6%</title></rect>
+<rect x="491" y="208.26278295349132" width="8" height="63.737217046508675" fill="#007971"><title>extra03 25.5%</title></rect>
+<rect x="502" y="220.48352481309138" width="8" height="51.516475186908636" fill="#007971"><title>extra04 20.6%</title></rect>
+<rect x="513" y="222.25218749621058" width="8" height="49.747812503789426" fill="#007971"><title>extra05 19.9%</title></rect>
+<rect x="524" y="215.44307427502787" width="8" height="56.556925724972146" fill="#007971"><title>extra06 22.6%</title></rect>
+<rect x="535" y="209.54333901986956" width="8" height="62.45666098013042" fill="#007971"><title>extra07 25.0%</title></rect>
+<rect x="546" y="226.31177954578675" width="8" height="45.68822045421325" fill="#007971"><title>extra08 18.3%</title></rect>
+<rect x="557" y="224.12489889480162" width="8" height="47.87510110519838" fill="#007971"><title>extra09 19.2%</title></rect>
+<rect x="568" y="215.31281129165814" width="8" height="56.68718870834185" fill="#007971"><title>extra10 22.7%</title></rect>
+<rect x="579" y="203.60390418586036" width="8" height="68.39609581413966" fill="#007971"><title>extra11 27.4%</title></rect>
+<rect x="590" y="231.85510613347674" width="8" height="40.144893866523255" fill="#007971"><title>extra12 16.1%</title></rect>
+<rect x="601" y="243.00286427238115" width="8" height="28.99713572761886" fill="#007971"><title>extra13 11.6%</title></rect>
+<rect x="612" y="242.39438635414302" width="8" height="29.605613645856984" fill="#007971"><title>extra14 11.8%</title></rect>
+<rect x="623" y="238.74350127108767" width="8" height="33.25649872891234" fill="#007971"><title>extra15 13.3%</title></rect>
+<rect x="634" y="244.00973029350226" width="8" height="27.990269706497735" fill="#007971"><title>extra16 11.2%</title></rect>
+<rect x="645" y="235.61501506385207" width="8" height="36.384984936147916" fill="#007971"><title>extra17 14.6%</title></rect>
+<rect x="656" y="244.44639201309334" width="8" height="27.55360798690665" fill="#007971"><title>extra18 11.0%</title></rect>
+<rect x="667" y="208.2437108804052" width="8" height="63.756289119594804" fill="#007971"><title>extra19 25.5%</title></rect>
+<rect x="678" y="224.03817710139106" width="8" height="47.96182289860895" fill="#007971"><title>extra20 19.2%</title></rect>
+<rect x="689" y="237.1157465478763" width="8" height="34.88425345212367" fill="#007971"><title>extra21 14.0%</title></rect>
+<rect x="700" y="197.6793647990143" width="8" height="74.32063520098568" fill="#007971"><title>extra22 29.7%</title></rect>
+<rect x="711" y="229.40220551682026" width="8" height="42.59779448317974" fill="#007971"><title>extra23 17.0%</title></rect>
+<rect x="722" y="246.11216162393205" width="8" height="25.887838376067947" fill="#007971"><title>extra24 10.4%</title></rect>
+<rect x="733" y="243.96915914331174" width="8" height="28.03084085668825" fill="#007971"><title>extra25 11.2%</title></rect>
+<rect x="744" y="223.96210380481372" width="8" height="48.037896195186285" fill="#007971"><title>extra26 19.2%</title></rect>
+<rect x="755" y="242.71479756049433" width="8" height="29.28520243950566" fill="#007971"><title>extra27 11.7%</title></rect>
+<path d="M414 272.0h350" stroke="#9cb1be" stroke-dasharray="3 4"/>
+<text x="766" y="276.0" font-size="12">0</text>
+<path d="M414 222.0h350" stroke="#9cb1be" stroke-dasharray="3 4"/>
+<text x="766" y="226.0" font-size="12">20</text>
+<path d="M414 172.0h350" stroke="#9cb1be" stroke-dasharray="3 4"/>
+<text x="766" y="176.0" font-size="12">40</text>
+<text x="24" y="310" font-size="15">Top: median latency. Bottom: one bar per case in suite order.</text>
+<text x="24" y="330" font-size="14">Independent sessions. Compare engines within each panel only.</text>
+</svg>

@@ -224,3 +224,12 @@ python -m scripts.sustained，own 引擎單次載入，結果 results/20261223-1
 - 升級會改變單列結果，新舊版成績須分開記錄。
 
 下一步實驗：升級到 0.33.0 並固定 MLX_ENABLE_TF32=0 跑測試，再重量 1 至 16 tokens 寬度的成本。新版加入 3 至 16 列的專用核心（ml-explore/mlx#4787），跳升可能已改變，未驗證。
+
+## v0.1 公開前整理（2026-12-24）
+
+- 英文 README、繁中 README.zh-TW.md、推理流程圖、docs/benchmarks.md 與兩張 SVG。未修改引擎或推送。
+- measured（沿用 12/23 實測）：以 Python statistics.median 重算上列兩份 pairs.jsonl，各 32 題，中位秒數 7.350 → 5.828、5.002 → 3.983，逐 token 一致 31、32 題。context 圖依上表取值。
+- simulated：git archive HEAD 加入新版文件，在暫存副本 python3 -m venv --without-pip env，啟用後 python3 -m unittest 共 39 項，25 通過、14 需 MLX 略過。bin/fjord run 1/1（r03），工作目錄 bin/fjord bench 15/15。相對檔案連結、SVG XML、git diff --check 通過。
+- unavailable：bin/fjord doctor 可見本機模型，晶片與 RAM 為 null。.venv314/bin/python -m unittest 在載入 MLX 時中止，單獨 import mlx.core 回報 No Metal device available。本次實機新成績 null，未下載權重。
+- git log --all -p 與 git rev-list --objects --all 初篩未見常見金鑰、權重或原始紀錄。提交者資料含個人信箱，公開前需決定是否保留。未改寫歷史。
+- 下一步在可用 Metal 的 Mac 重跑完整測試，再固定模型、提示與預算對測 mlx_lm.server。

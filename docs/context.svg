@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 310" font-family="system-ui,sans-serif" font-size="16" fill="#18364a"><rect width="740" height="310" rx="12" fill="#f3f7fa"/>
+<text x="20" y="31" font-size="19">Time to first token · seconds · independent scales</text><text x="20" y="62">Prompt</text><text x="105" y="62">Initial request (0–450 s)</text><text x="423" y="62">Follow-up (0–1.5 s)</text>
+<text x="20" y="94">2K</text>
+<rect x="105" y="80" width="1.4208888888888889" height="15" fill="#496789"/><text x="113.42088888888888" y="94">2.78</text>
+<rect x="423" y="80" width="42.93333333333334" height="15" fill="#007971"/><text x="472.93333333333334" y="94">0.280</text>
+<text x="20" y="124">4K</text>
+<rect x="105" y="110" width="2.821333333333333" height="15" fill="#496789"/><text x="114.82133333333333" y="124">5.52</text>
+<rect x="423" y="110" width="44.62" height="15" fill="#007971"/><text x="474.62" y="124">0.291</text>
+<text x="20" y="154">8K</text>
+<rect x="105" y="140" width="5.949333333333334" height="15" fill="#496789"/><text x="117.94933333333333" y="154">11.64</text>
+<rect x="423" y="140" width="47.07333333333333" height="15" fill="#007971"/><text x="477.0733333333333" y="154">0.307</text>
+<text x="20" y="184">16K</text>
+<rect x="105" y="170" width="16.345333333333333" height="15" fill="#496789"/><text x="128.34533333333331" y="184">31.98</text>
+<rect x="423" y="170" width="82.64666666666666" height="15" fill="#007971"/><text x="512.6466666666666" y="184">0.539</text>
+<text x="20" y="214">32K</text>
+<rect x="105" y="200" width="38.99266666666667" height="15" fill="#496789"/><text x="150.99266666666668" y="214">76.29</text>
+<rect x="423" y="200" width="100.58666666666667" height="15" fill="#007971"/><text x="530.5866666666667" y="214">0.656</text>
+<text x="20" y="244">64K</text>
+<rect x="105" y="230" width="88.688" height="15" fill="#496789"/><text x="200.688" y="244">173.52</text>
+<rect x="423" y="230" width="174.95333333333335" height="15" fill="#007971"/><text x="604.9533333333334" y="244">1.141</text>
+<text x="20" y="274">128K</text>
+<rect x="105" y="260" width="224.50044444444444" height="15" fill="#496789"/><text x="336.50044444444444" y="274">439.24</text>
+<rect x="423" y="260" width="204.54666666666668" height="15" fill="#007971"/><text x="634.5466666666666" y="274">1.334</text>
+</svg>
