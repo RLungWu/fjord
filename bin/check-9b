@@ -1,0 +1,7 @@
+#!/bin/sh
+# Stop at a failed checksum, probe or pressure check.
+set -eu
+cd "$(dirname "$0")/.."
+.venv314/bin/python scripts/check_9b.py
+bin/fjord bench --model 9b --context 512
+exec bin/fjord bench --model 9b

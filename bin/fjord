@@ -1,0 +1,7 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+if [ -x .venv314/bin/python ]; then
+    exec .venv314/bin/python -m fjord "$@"
+fi
+exec python3 -m fjord "$@"

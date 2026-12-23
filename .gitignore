@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+.env*
+models/
+.cache/
+results/
+*.safetensors
+*.gguf
+.DS_Store
+
+Fjord.zip
+.venv-lm/
+.venv314/
