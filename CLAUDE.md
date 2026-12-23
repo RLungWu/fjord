@@ -1,8 +1,10 @@
 # Fjord 接手指引（2026-12-23 更新，台灣時間）
 
-先讀 AGENTS.md、SPEC.md、PROGRESS.md 和 git status，用繁體中文回報。KICKOFF.md 是最初需求，已有可跑版本。等使用者要求才啟動推理。不要發布、推送、重設工作樹、重解壓 Fjord.zip 或重做初始設定。程式與文件已提交在本機分支 calculator-experiments，尚未推送或併入 main。所有結果在本機，results/ 不進 git，不能從 GitHub 取回。
+先讀 AGENTS.md、SPEC.md、PROGRESS.md 和 git status，用繁體中文回報。KICKOFF.md 是最初需求，已有可跑版本。等使用者要求才啟動推理。未經要求不要推送、重設工作樹、重解壓 Fjord.zip 或重做初始設定。程式與文件已併入 main 並推送到私人倉庫 RLungWu/fjord，接續工作請從 main 開始。所有結果在本機，results/ 不進 git，不能從 GitHub 取回。
 
 ## 目前狀態
+
+最新主線見下方「主線」一節。本節是較早的 Calculator 實驗結論。
 
 在 M5 MacBook Air 24 GB 驗證 Qwen3.5-9B 4-bit 能否主動使用 Calculator，以及正確率和時間代價。使用者重視盡量只載入一次。**兩輪配對實驗都已完成，沒有背景測試，沒有待續跑的斷點。** 統一記憶體的問題也已回答。使用者對「建立新題組並比較程式排序工具」回覆先不用，未經要求不要開始。
 
@@ -29,7 +31,7 @@
 
 ## 執行與驗證
 
-1. 使用現有 .venv314、bin/fjord 和本機 HF 快取。實測前先執行 `.venv314/bin/python -m unittest`（上次 34 項通過）、`bin/fjord doctor`、`.venv314/bin/python scripts/check_9b.py`。9B revision 8b2b98c00a6b4d291155e4890773ca8f769aee53 已核准並下載，無需 --four-bit。35B 未獲下載授權。勿啟用遠端模型程式碼、勿改系統記憶體限制。
+1. 使用現有 .venv314、bin/fjord 和本機 HF 快取。實測前先執行 `.venv314/bin/python -m unittest`（上次 39 項通過）、`bin/fjord doctor`、`.venv314/bin/python scripts/check_9b.py`。9B revision 8b2b98c00a6b4d291155e4890773ca8f769aee53 已核准並下載，無需 --four-bit。35B 未獲下載授權。勿啟用遠端模型程式碼、勿改系統記憶體限制。
 2. 實測命令為 `bin/fjord bench --model 9b --suite full --calculator compare` 或 `compare-ids`，每輪 192 筆，實測分別約 20 與 28 分鐘。不要同時跑兩個模型，會影響記憶體與計時。
 3. 中斷後加 `--resume SESSION [SESSION ...]` 續跑，資料夾依時間順序列出。程式會核對設定、題序、評分和計算機輸出，不一致即停。含 watch_stop 的紀錄會被拒絕，需人工處理，不要直接改原始檔。
 4. 合併用 `.venv314/bin/python -m fjord.resume TARGET.jsonl SESSION ...`，只寫新檔。分析用 `-m fjord.paired <JSONL>` 和 `-m fjord.diagnose <JSONL>`。CLI 有錯題會回傳 1，需檢查筆數與 halt 原因分辨中止。
@@ -44,7 +46,10 @@
 2. 已完成：跨回合快取，用 `--engine cached` 開啟。每題中位時間 7.35 → 5.83 秒。31/32 題與無快取版逐 token 相同，extra21 因提示切段的數值差異而不同，已確認不是快照錯誤。成績須與其他引擎分開記錄，勿把 24/32 對 23/32 當成提升。比對工具為 scripts/compare_cache.py 與 split_margin.py。
 3. 已完成：上下文量測 scripts/context_limit.py，2K 至 128K 全部跑完且答對，未觸發保護，峰值 11.18 GB。128K 冷啟動 439 秒，快取後下一回合 1.3 秒。16K 同長度越跑越慢，長度與持續負載尚未分離，32K 以上只有一次。量測前請使用者先關閉瀏覽器。
 4. 已完成：持續負載 scripts/sustained.py。冷機 8K 提示約 745 tokens/s、生成 25 tokens/s，約 80 秒後降速，十分鐘穩定在 492 與 19.7，閒置一分鐘完全恢復。熱機時 8K 至 32K 提示速度幾乎不變。比較速度時要交錯，或先閒置降溫。
-5. 使用者對下載 35B 3-bit（16.1 GB）回覆先不用，未經要求不要下載。不需下載的下一步候選為受限解碼、自寫模型前向計算、Metal kernel。
+5. 已完成：瓶頸分析 scripts/bottleneck.py。生成達實測頻寬上限約 90%，讀提示達矩陣乘法峰值約 76%。一次算 1 至 3 個 token 幾乎同價，離線模擬每次猜 1 個 token 可讓 JSON 任務的生成約 1.49 倍速（simulated）。
+6. 已完成：推測式解碼，用 `--engine spec` 開啟，含快取。32 題與 cached 逐 token 相同，每題中位 5.00 → 3.98 秒，生成約 1.29 倍。一般寫作約 0.97 至 1.17 倍，且會因近似同分而用字不同。GPU 多列矩陣乘法精度低於單列，邏輯測試請在 CPU 上跑。
+   目前主線是推理效能。下一步：查 4 至 16 tokens 寬度的成本跳升，或以受限解碼填入固定 JSON。論文摘要使用者決定改用雲端，不在 Fjord 做。
+7. 使用者對下載 35B 3-bit（16.1 GB）回覆先不用，未經要求不要下載。
 
 ## 先前實驗與硬體問題
 

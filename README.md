@@ -1,84 +1,133 @@
 # Fjord
 
-在 Apple Silicon 上以本機模型執行唯讀 CSV 任務，記錄每次工具呼叫、答案、延遲和記憶體使用量。第一版實驗見 [PROGRESS.md](PROGRESS.md)，原始規格見 [SPEC.md](SPEC.md)。
+在一台 M5 MacBook Air（24 GB，無風扇）上，把本地語言模型 Agent 的推理效能推到硬體極限的實驗專案。
 
-## 啟動
+模型是 Qwen3.5-9B 4-bit，任務是讀取多份 CSV、呼叫工具、選出最佳結果。生成迴圈、跨回合快取和推測式解碼由本專案實作，模型的前向計算使用 [MLX-LM](https://github.com/ml-explore/mlx-lm)。所有推理都在本機離線執行。
 
-在 repo 根目錄執行。模擬模式使用 Python 3.11 以上的標準庫。
+## 目前成果
 
-```sh
-bin/fjord doctor
-bin/fjord run
-bin/fjord bench --variant AB
-python3 -m unittest
-```
+以下皆為實測。各列來自不同實驗，條件與原始數據見 [PROGRESS.md](PROGRESS.md)。
 
-實測採用 Python 3.14 和 MLX-LM 純文字後端。這台 Mac 已備妥 .venv314。新環境可執行以下安裝命令，安裝套件需要網路。
+**每題時間（32 題中位數）**
+
+| 對測 | 之前 | 之後 | 輸出是否相同 |
+|---|---:|---:|---|
+| 加上跨回合快取 | 7.35 秒 | 5.83 秒 | 31/32 題逐 token 相同 |
+| 再加上推測式解碼 | 5.00 秒 | 3.98 秒 | 32/32 題逐 token 相同 |
+
+兩列分開執行，基準時間因機器狀態而不同，請勿跨列相減。
+
+**硬體極限**
+
+| 項目 | 結果 |
+|---|---|
+| 生成速度（逐 token） | 25.8 tokens/s，約為記憶體頻寬上限的 90% |
+| 讀提示速度 | 約 745 tokens/s，約為矩陣乘法峰值的 76% |
+| 上下文長度 | 測到 128K，MLX 峰值 11.2 GB，未觸發記憶體保護 |
+| 128K 等待時間 | 第一次 7 分 19 秒，有快取的下一回合 1.3 秒 |
+| 持續運算 | 約 80 秒後降速，讀提示穩定在 66%，生成在 77%，閒置一分鐘恢復 |
+
+**已知限制**
+
+- 推測式解碼靠複製前文來猜，適合短 JSON 和重複原文的任務。一般寫作只有 0.97 到 1.17 倍，用字也可能因兩個候選幾乎同分而不同。
+- 9B 常在算對百分比後選錯答案，32 題最多答對 24 題。計算與排序交給程式較可靠。
+- 尚未和 `mlx_lm.server` 對測，它也有跨回合快取。
+
+## 安裝
+
+需要 Apple Silicon Mac。模擬模式和多數測試只需 Python 3.11 以上，不用安裝套件。
 
 ```sh
 uv venv .venv314 --python 3.14
 uv pip install --python .venv314/bin/python -r requirements.txt
 ```
 
-```sh
-bin/fjord run --model --four-bit --case tie
-bin/fjord bench --model --four-bit --variant AB
-bin/fjord bench --model --four-bit --context 512
-```
-
-- 單獨指定 `--model` 選用本機 Qwen3.5-2B 快取 revision 15852e8c16360a2fea060d615a32b45270f8a8fc。也可傳入受信任的本機相容模型絕對路徑。權重缺失時不下載。doctor 的快取清單不保證相容。
-- `--four-bit` 將原始權重以 affine、group size 64 在記憶體量化，原檔不變。省略時直接載入原始權重，本機曾連續出現壓力警告。
-- run 可指定 demo、tie、ratio、multi、empty。bench 每種提示暖機一次，再交錯跑五題各三次。任何正式題失敗會回傳 1。A 是基準，B 加入逐列計算提示。每次呼叫使用新上下文，沒有跨任務快取。
-- context 是獨立的單次查詢。依序測 512、2048、4096、8192、16384，只有前次 halt 為 false 才往上。查詢在末尾，目標在開頭。量測涵蓋前後記憶體取樣，無法排除瞬間尖峰。180 秒上限以 Python SIGALRM 控制，原生運算可能延後中斷。
-- 每次執行在 results 下建立新目錄。config.json 記錄環境與模板，runs.jsonl 保留暖機和失敗，report.md 排除暖機，probe.json 記錄長度測試。時間以秒、記憶體以 bytes、swap 以 MiB 計。模擬只測流程，以 UTF-8 bytes 代理生成預算。缺失的量測為 null。
-- 只掛載該題固定資料夾的第一層，最多 64 項，單檔 4096 bytes，JSON 工具負載上限 8192 bytes。執行紀錄含明文，僅供本機使用。沒有 OS 層隔離。
-
-## 重播單題評分
+下載模型（約 6 GB，只需一次）並檢查檔案：
 
 ```sh
-python3 scripts/score.py fixtures/runs.csv examples/pass.json
-python3 scripts/score.py fixtures/runs.csv examples/fail.json
+.venv314/bin/hf download mlx-community/Qwen3.5-9B-4bit --revision 8b2b98c00a6b4d291155e4890773ca8f769aee53
+.venv314/bin/python scripts/check_9b.py
 ```
 
-舊範例只驗證事件名稱與順序、檔名及答案，預期 PASS (0) 與 FAIL (1)。新紀錄另驗檔案內容。可從 runs.jsonl 取一行 demo 紀錄另存 JSON，替換上面的範例路徑。完整五題使用 fjord/grading.py 評分。
-
-## Qwen3.5-9B 4-bit
-
-本機快取採用 [mlx-community/Qwen3.5-9B-4bit](https://huggingface.co/mlx-community/Qwen3.5-9B-4bit/tree/8b2b98c00a6b4d291155e4890773ca8f769aee53)。下載完成後執行以下命令。已量化，請省略 --four-bit。
+## 使用
 
 ```sh
-python3 scripts/check_9b.py
-bin/fjord bench --model 9b --context 512
-bin/fjord run --model 9b
-bin/fjord bench --model 9b
+bin/fjord doctor                                      # 硬體、記憶體壓力與已快取的模型
+bin/fjord run                                         # 不載入模型，用模擬後端跑一題
+bin/fjord run --model 9b --engine spec --case ratio   # 用 9B 實跑一題
+bin/fjord bench --model 9b --engine spec              # 五題各三次
 ```
 
-若出現記憶體停止訊息，先檢查 results 下的 config.json 和最後一筆紀錄。載入前需能讀取 swap 且壓力正常。載入後若壓力持續 warning、出現 critical 或 swap 增加超過 512 MiB 會停止。載入階段與推理分開記錄。
-一鍵續測可執行 `bin/check-9b`。它會先驗檔、跑 512-token 檢索，通過後進入 A 版五題各三輪。若記憶體壓力未恢復正常，請勿升級。
+有任何錯題時 `bench` 會回傳 1，這不代表程式中止。結果寫入 `results/`，每次一個新資料夾。
 
-## 比較 thinking 開關
+### 選擇引擎
+
+| `--engine` | 內容 | 適合 |
+|---|---|---|
+| `mlx-lm`（預設） | MLX-LM 原本的生成流程 | 對照基準 |
+| `own` | 自己的生成迴圈，每回合從頭計算 | 驗證與分段計時 |
+| `cached` | 加上跨回合快取 | 一般寫作、長上下文追問 |
+| `spec` | 再加上推測式解碼 | Agent 工具任務 |
+
+### 計算機工具實驗
 
 ```sh
-bin/fjord bench --model 9b --thinking compare
-python3 -m fjord.diagnose results/<執行目錄>/runs.jsonl
+bin/fjord bench --model 9b --suite full --calculator compare       # 有無計算機
+bin/fjord bench --model 9b --suite full --calculator compare-ids   # 輸入帶不帶 ID
+bin/fjord bench --model 9b --suite full --calculator compare --resume results/<中斷的資料夾>
 ```
 
-把第二行的目錄替換成第一行印出的路徑。單題可用 `bin/fjord run --model 9b --thinking on --case multi`。只測預設提示 A，兩組各暖機一次，按題交替先後順序，共用同一份權重，各任務重新建立訊息。thinking 開啟時，Qwen3.5 模板已包含開始標記，執行器只接收結束標記後的 JSON。推理過程不寫入 raw，推理 tokens 計入每題 1024 的總生成預算。visible_s 計至首段可見答案文字，first_s 計至後端第一個 token。stop=length 歸類 token_limit。測試中若出現錯題，CLI 會在報告寫入後回傳 1。
+完整 32 題各三輪，約 20 到 28 分鐘。續跑前會核對舊紀錄，不一致就停止。
 
-診斷工具重播評分，排除暖機。executed 只計執行成功的工具，all_csv 計讀齊必要 CSV 的任務，gap_pp 是答錯時所選有效列與最佳列的百分點差。平手選錯 ID 時差距為 0，未作答或選到不存在的列時為 null。重複三次用來看結果是否一致，五道題無法估計一般任務成功率。
+## 效能量測
 
-simulated_ranking_passes 為離線重算的假設結果。保留原本的工具事件與預算錯誤，只有在模型已讀齊 CSV 且未觸發執行錯誤時，才以實際讀到的內容套用精確分數與 ID 排序。這個數字不能當成模型答題成績。原始 trace 不變。
+在 repo 根目錄以 `.venv314/bin/python -m scripts.<名稱>` 執行，用法寫在各檔案開頭。
 
-## 自主百分比計算機
+| 腳本 | 回答的問題 |
+|---|---|
+| `bottleneck` | 時間花在哪裡，離硬體上限多遠 |
+| `sustained` | 連跑十分鐘會降速多少 |
+| `context_limit` | 上下文能放多長 |
+| `compare_engines` | 自己的迴圈是否和 MLX-LM 逐 token 相同 |
+| `compare_cache` | 兩個引擎跑 32 題的速度與輸出差異 |
+| `compare_prose` | 一般寫作的生成速度 |
+| `simulate_lookup` | 離線估算不同猜測規則的效果 |
+| `split_margin`、`prose_margin` | 輸出不同時，是捨入還是程式錯誤 |
+
+量測前請接電源、關閉瀏覽器，並讓電腦先閒置幾分鐘。一次只跑一個模型，同時執行會讓計時失真。
+
+## 運作方式
+
+- **跨回合快取：** 對話模板每回合都會改寫提示結尾，而且線性注意力的狀態不能倒退。因此在改寫位置之前保存狀態快照，下一回合核對 token 相同後才接續。每題開始時清空。
+- **推測式解碼：** 在 M5 上，一次算 1 到 3 個 token 的時間幾乎相同。引擎從前文找相同片段，猜接下來最多 2 個 token，再一次驗證。猜錯就用快照退回。
+- **安全邊界：** 模型只能列出和讀取該題資料夾內的小型文字檔，不能執行指令。工具紀錄由執行器產生，模型無法自行宣稱成功。
+- **記憶體保護：** 壓力持續警告、達到 critical，或 swap 增加超過 512 MiB 就停止。
+
+## 專案結構
+
+```
+fjord/      核心程式：loop.py 生成引擎、agent.py 迴圈、tools.py 工具、grading.py 評分、resume.py 續跑
+scripts/    效能量測與比對腳本
+tests/      單元測試
+cases/      32 題測試資料（demo 題在 fixtures/）
+results/    原始實驗紀錄，只存在本機，不進 git
+```
+
+測試：
 
 ```sh
-bin/fjord run --model 9b --calculator on --case ratio
-bin/fjord bench --model 9b --suite full --calculator compare
-python3 -m fjord.paired results/<執行目錄>/runs.jsonl
+.venv314/bin/python -m unittest
 ```
 
-預設 suite core 保留原五題。full 包含 32 題，新增資料由 scripts/build_cases.py 固定產生並保存在 cases 下。所有題目使用相同中文查詢，變化包含平手、極相近比率、零分、未完成列、跨檔及文字干擾。這是同類任務的測試，無法代表通用 Agent 的能力。
+解碼邏輯的測試在 CPU 上執行，因為 M5 GPU 一次算多列時精度較低，會讓近似同分的 token 翻轉。
 
-compare 只載入一次模型。A 與 calc 各暖機一次，正式測試每題各三輪。兩組 greedy、thinking 關閉、每題 1024 生成 tokens、180 秒，計算也占 6 次工具額度。calc 多了可選工具與使用說明，模型自行提出 1 至 16 對整數。計算機將每對分子分母依序轉為百分比，顯示至小數點後八位，不接受算式或程式碼。最終排名、平手處理及答案仍由模型完成。
+## 繼續開發
 
-配對報告按同題同輪比較，gained 為 A 錯 calc 對，lost 相反。exactly_read_done_pairs 計算成功呼叫輸入與已讀 done 列完全一致的任務數，包含重複數對，忽略順序。工具計時涵蓋本地執行，模型產生呼叫與處理回覆的時間包含在任務總時間。三輪重複觀察一致性，不視為 96 個獨立題型。
+先讀 [CLAUDE.md](CLAUDE.md) 了解目前狀態與下一步，再看 [PROGRESS.md](PROGRESS.md) 的完整實驗紀錄。[SPEC.md](SPEC.md) 是最初規格，[AGENTS.md](AGENTS.md) 是開發約定。
+
+候選的下一步：
+
+1. 查一次計算 4 到 16 個 token 的成本為何突然升高。若能壓平，就能一次猜更多。
+2. 受限解碼，保證工具呼叫格式正確，並直接填入固定的 JSON 字串。
+3. 和 `mlx_lm.server` 用同樣任務對測。
+4. 測試更大的模型，例如 Qwen3.5-35B-A3B 3-bit（下載約 16 GB）。
