@@ -70,7 +70,7 @@ def main(folder, profile):
     print("turns", len(turns), "decoded tokens", tokens, "baseline ms", round(base))
     # cap is the widest pass allowed. At the cap no draft is added, so the pass always commits.
     for longest, k, cap in [(3, 1, 99), (3, 2, 99), (3, 3, 99), (3, 5, 99), (3, 16, 99), (3, 1, 2), (3, 1, 3), (3, 2, 3),
-                            (3, 1, 4), (3, 2, 4), (3, 3, 4), (3, 5, 6), (3, 31, 32), (2, 2, 3), (5, 2, 3)]:
+                            (3, 1, 4), (3, 2, 4), (3, 3, 4), (3, 5, 6), (3, 7, 8), (3, 9, 10), (3, 11, 12), (3, 15, 16), (3, 7, 16), (3, 31, 32), (2, 2, 3), (5, 2, 3)]:
             total = [sum(x) for x in zip(*(simulate(p, o, k, longest, table, cap) for p, o in turns))]
             print(f"ngram<={longest} k={k:2} cap={cap:2} decode speedup {base/total[0]:.2f}x tokens/pass {tokens/total[1]:.2f} accepted {total[3]/max(total[2],1):.0%}")
 

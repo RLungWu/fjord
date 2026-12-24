@@ -1,0 +1,567 @@
+{
+ "dev-10-9001": {
+  "calls": 10,
+  "seed": 9001,
+  "order": [
+   "log-197f.txt",
+   "log-5d3e.txt",
+   "log-50c9.txt",
+   "log-2176.txt",
+   "log-a062.txt",
+   "log-503a.txt",
+   "log-a1bc.txt",
+   "log-e1d4.txt"
+  ],
+  "checkpoints": [
+   {
+    "after": "log-2176.txt",
+    "state": {
+     "owner": "怡君",
+     "batch": 64,
+     "deadline": "05-14",
+     "dataset": "v4.1",
+     "budget": 21000,
+     "room": "C410"
+    }
+   },
+   {
+    "after": "log-e1d4.txt",
+    "state": {
+     "owner": "怡君",
+     "batch": 64,
+     "deadline": "04-14",
+     "dataset": "v2.1",
+     "budget": 33000,
+     "room": "C410"
+    }
+   }
+  ],
+  "ops": [
+   null,
+   {
+    "step": 1,
+    "kind": "set",
+    "key": "dataset"
+   },
+   {
+    "step": 2,
+    "kind": "set",
+    "key": "budget"
+   },
+   {
+    "step": 3,
+    "kind": "set",
+    "key": "deadline"
+   },
+   {
+    "step": 4,
+    "kind": "void",
+    "key": "dataset",
+    "distance": 3
+   },
+   {
+    "step": 5,
+    "kind": "set",
+    "key": "dataset"
+   },
+   {
+    "step": 6,
+    "kind": "fix",
+    "key": "budget",
+    "distance": 4
+   },
+   {
+    "step": 7,
+    "kind": "set",
+    "key": "deadline"
+   }
+  ],
+  "final": {
+   "state": {
+    "owner": "怡君",
+    "batch": 64,
+    "deadline": "04-14",
+    "dataset": "v2.1",
+    "budget": 33000,
+    "room": "C410"
+   },
+   "voided": [
+    "log-5d3e.txt"
+   ]
+  }
+ },
+ "dev-20-9002": {
+  "calls": 20,
+  "seed": 9002,
+  "order": [
+   "log-5684.txt",
+   "log-b58f.txt",
+   "log-68ae.txt",
+   "log-b10b.txt",
+   "log-34fe.txt",
+   "log-709c.txt",
+   "log-67ac.txt",
+   "log-cbe5.txt",
+   "log-a407.txt",
+   "log-a02a.txt",
+   "log-f609.txt",
+   "log-4e84.txt",
+   "log-2065.txt",
+   "log-8a27.txt",
+   "log-1949.txt",
+   "log-c743.txt"
+  ],
+  "checkpoints": [
+   {
+    "after": "log-b10b.txt",
+    "state": {
+     "owner": "怡君",
+     "batch": 20,
+     "deadline": "03-04",
+     "dataset": "v3.3",
+     "budget": 42000,
+     "room": "C410"
+    }
+   },
+   {
+    "after": "log-cbe5.txt",
+    "state": {
+     "owner": "怡君",
+     "batch": 16,
+     "deadline": "03-19",
+     "dataset": "v4.2",
+     "budget": 42000,
+     "room": "C410"
+    }
+   },
+   {
+    "after": "log-4e84.txt",
+    "state": {
+     "owner": "冠廷",
+     "batch": 16,
+     "deadline": "03-19",
+     "dataset": "v4.2",
+     "budget": 16500,
+     "room": "B410"
+    }
+   },
+   {
+    "after": "log-c743.txt",
+    "state": {
+     "owner": "冠廷",
+     "batch": 16,
+     "deadline": "04-19",
+     "dataset": "v3.3",
+     "budget": 16500,
+     "room": "B410"
+    }
+   }
+  ],
+  "ops": [
+   null,
+   {
+    "step": 1,
+    "kind": "set",
+    "key": "batch"
+   },
+   {
+    "step": 2,
+    "kind": "set",
+    "key": "budget"
+   },
+   {
+    "step": 3,
+    "kind": "set",
+    "key": "owner"
+   },
+   {
+    "step": 4,
+    "kind": "set",
+    "key": "deadline"
+   },
+   {
+    "step": 5,
+    "kind": "set",
+    "key": "batch"
+   },
+   {
+    "step": 6,
+    "kind": "set",
+    "key": "dataset"
+   },
+   {
+    "step": 7,
+    "kind": "set",
+    "key": "batch"
+   },
+   {
+    "step": 8,
+    "kind": "fix",
+    "key": "budget",
+    "distance": 6
+   },
+   {
+    "step": 9,
+    "kind": "set",
+    "key": "room"
+   },
+   {
+    "step": 10,
+    "kind": "set",
+    "key": "room"
+   },
+   {
+    "step": 11,
+    "kind": "set",
+    "key": "owner"
+   },
+   {
+    "step": 12,
+    "kind": "fix",
+    "key": "deadline",
+    "distance": 8
+   },
+   {
+    "step": 13,
+    "kind": "void",
+    "key": "deadline",
+    "distance": 9
+   },
+   {
+    "step": 14,
+    "kind": "void",
+    "key": "dataset",
+    "distance": 8
+   },
+   {
+    "step": 15,
+    "kind": "set",
+    "key": "deadline"
+   }
+  ],
+  "final": {
+   "state": {
+    "owner": "冠廷",
+    "batch": 16,
+    "deadline": "04-19",
+    "dataset": "v3.3",
+    "budget": 16500,
+    "room": "B410"
+   },
+   "voided": [
+    "log-34fe.txt",
+    "log-67ac.txt"
+   ]
+  }
+ },
+ "dev-40-9003": {
+  "calls": 40,
+  "seed": 9003,
+  "order": [
+   "log-a194.txt",
+   "log-b0c9.txt",
+   "log-fbf4.txt",
+   "log-d9bf.txt",
+   "log-17cf.txt",
+   "log-1f31.txt",
+   "log-961d.txt",
+   "log-57fb.txt",
+   "log-a3cd.txt",
+   "log-4f58.txt",
+   "log-a1e2.txt",
+   "log-ad56.txt",
+   "log-a7ad.txt",
+   "log-9dcf.txt",
+   "log-46e6.txt",
+   "log-5daa.txt",
+   "log-7584.txt",
+   "log-a3df.txt",
+   "log-e9bd.txt",
+   "log-64d8.txt",
+   "log-8735.txt",
+   "log-ada7.txt",
+   "log-688f.txt",
+   "log-3d46.txt",
+   "log-c9cd.txt",
+   "log-7740.txt",
+   "log-904b.txt",
+   "log-3935.txt",
+   "log-64f7.txt",
+   "log-a838.txt",
+   "log-acc2.txt",
+   "log-14ce.txt"
+  ],
+  "checkpoints": [
+   {
+    "after": "log-d9bf.txt",
+    "state": {
+     "owner": "怡君",
+     "batch": 12,
+     "deadline": "03-19",
+     "dataset": "v2.1",
+     "budget": 22500,
+     "room": "B102"
+    }
+   },
+   {
+    "after": "log-57fb.txt",
+    "state": {
+     "owner": "亞文",
+     "batch": 8,
+     "deadline": "03-19",
+     "dataset": "v2.1",
+     "budget": 39000,
+     "room": "D204"
+    }
+   },
+   {
+    "after": "log-ad56.txt",
+    "state": {
+     "owner": "亞文",
+     "batch": 40,
+     "deadline": "03-19",
+     "dataset": "v2.1",
+     "budget": 39000,
+     "room": "B305"
+    }
+   },
+   {
+    "after": "log-5daa.txt",
+    "state": {
+     "owner": "宗翰",
+     "batch": 20,
+     "deadline": "03-19",
+     "dataset": "v2.1",
+     "budget": 39000,
+     "room": "A204"
+    }
+   },
+   {
+    "after": "log-64d8.txt",
+    "state": {
+     "owner": "宗翰",
+     "batch": 96,
+     "deadline": "04-19",
+     "dataset": "v3.2",
+     "budget": 39000,
+     "room": "A410"
+    }
+   },
+   {
+    "after": "log-3d46.txt",
+    "state": {
+     "owner": "怡君",
+     "batch": 96,
+     "deadline": "04-19",
+     "dataset": "v2.4",
+     "budget": 22500,
+     "room": "D305"
+    }
+   },
+   {
+    "after": "log-3935.txt",
+    "state": {
+     "owner": "怡君",
+     "batch": 56,
+     "deadline": "05-09",
+     "dataset": "v2.4",
+     "budget": 22500,
+     "room": "D102"
+    }
+   },
+   {
+    "after": "log-14ce.txt",
+    "state": {
+     "owner": "亞文",
+     "batch": 56,
+     "deadline": "03-04",
+     "dataset": "v2.4",
+     "budget": 22500,
+     "room": "D102"
+    }
+   }
+  ],
+  "ops": [
+   null,
+   {
+    "step": 1,
+    "kind": "set",
+    "key": "owner"
+   },
+   {
+    "step": 2,
+    "kind": "set",
+    "key": "owner"
+   },
+   {
+    "step": 3,
+    "kind": "set",
+    "key": "owner"
+   },
+   {
+    "step": 4,
+    "kind": "set",
+    "key": "room"
+   },
+   {
+    "step": 5,
+    "kind": "set",
+    "key": "owner"
+   },
+   {
+    "step": 6,
+    "kind": "set",
+    "key": "budget"
+   },
+   {
+    "step": 7,
+    "kind": "set",
+    "key": "batch"
+   },
+   {
+    "step": 8,
+    "kind": "set",
+    "key": "batch"
+   },
+   {
+    "step": 9,
+    "kind": "void",
+    "key": "owner",
+    "distance": 4
+   },
+   {
+    "step": 10,
+    "kind": "set",
+    "key": "owner"
+   },
+   {
+    "step": 11,
+    "kind": "fix",
+    "key": "room",
+    "distance": 7
+   },
+   {
+    "step": 12,
+    "kind": "void",
+    "key": "room",
+    "distance": 8
+   },
+   {
+    "step": 13,
+    "kind": "set",
+    "key": "batch"
+   },
+   {
+    "step": 14,
+    "kind": "fix",
+    "key": "owner",
+    "distance": 4
+   },
+   {
+    "step": 15,
+    "kind": "set",
+    "key": "room"
+   },
+   {
+    "step": 16,
+    "kind": "set",
+    "key": "deadline"
+   },
+   {
+    "step": 17,
+    "kind": "set",
+    "key": "batch"
+   },
+   {
+    "step": 18,
+    "kind": "set",
+    "key": "dataset"
+   },
+   {
+    "step": 19,
+    "kind": "set",
+    "key": "room"
+   },
+   {
+    "step": 20,
+    "kind": "void",
+    "key": "owner",
+    "distance": 10
+   },
+   {
+    "step": 21,
+    "kind": "set",
+    "key": "dataset"
+   },
+   {
+    "step": 22,
+    "kind": "void",
+    "key": "budget",
+    "distance": 16
+   },
+   {
+    "step": 23,
+    "kind": "set",
+    "key": "room"
+   },
+   {
+    "step": 24,
+    "kind": "set",
+    "key": "batch"
+   },
+   {
+    "step": 25,
+    "kind": "set",
+    "key": "deadline"
+   },
+   {
+    "step": 26,
+    "kind": "set",
+    "key": "batch"
+   },
+   {
+    "step": 27,
+    "kind": "set",
+    "key": "room"
+   },
+   {
+    "step": 28,
+    "kind": "set",
+    "key": "owner"
+   },
+   {
+    "step": 29,
+    "kind": "fix",
+    "key": "deadline",
+    "distance": 4
+   },
+   {
+    "step": 30,
+    "kind": "set",
+    "key": "owner"
+   },
+   {
+    "step": 31,
+    "kind": "fix",
+    "key": "deadline",
+    "distance": 6
+   }
+  ],
+  "final": {
+   "state": {
+    "owner": "亞文",
+    "batch": 56,
+    "deadline": "03-04",
+    "dataset": "v2.4",
+    "budget": 22500,
+    "room": "D102"
+   },
+   "voided": [
+    "log-17cf.txt",
+    "log-1f31.txt",
+    "log-961d.txt",
+    "log-a1e2.txt"
+   ]
+  }
+ }
+}

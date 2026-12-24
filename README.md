@@ -21,7 +21,7 @@ The simulated agent lists the fixture directory, reads `runs.csv`, and selects t
 
 ## Run on Apple Silicon
 
-Use a Mac with Metal access, working memory monitoring and [uv](https://docs.astral.sh/uv/). The measured setup used Python 3.14, MLX 0.32.2 and MLX-LM 0.31.3. Check local snapshots first.
+Use a Mac with Metal access, working memory monitoring and [uv](https://docs.astral.sh/uv/). The setup uses Python 3.14, MLX 0.33.0 and MLX-LM 0.31.3. Published benchmarks were measured on MLX 0.32.2 unless stated otherwise. Check local snapshots first.
 
 ```sh
 bin/fjord doctor

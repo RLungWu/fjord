@@ -7,7 +7,7 @@ from collections import Counter
 from datetime import datetime
 from pathlib import Path
 from .agent import Mock, RULES, CALC_RULES, ID_RULES, run
-from .backend import MLX, DEFAULT
+from .backend import MLX, DEFAULT, MODELS
 from .grading import CASES, grade
 from .host import doctor, memory, load_guard, Watch
 from .resume import ARMS, build_jobs, check_config, load_rows, prompt_tokens
@@ -39,7 +39,7 @@ def main():
     parser.add_argument("--thinking", choices=["off","on","compare"], default="off")
     parser.add_argument("--suite",choices=["core","full"],default="core")
     parser.add_argument("--calculator",choices=["off","on","ids","compare","compare-ids"],default="off")
-    parser.add_argument("--engine",choices=["mlx-lm","own","cached","spec"],default="mlx-lm",help="generation loop for live models")
+    parser.add_argument("--engine",choices=["mlx-lm","own","cached","spec","flash"],default="mlx-lm",help="generation loop for live models")
     parser.add_argument("--resume",type=Path,nargs="+",metavar="SESSION",
                         help="earlier session folders in order, finished jobs are verified and skipped")
     args = parser.parse_args()
@@ -56,13 +56,14 @@ def main():
         parser.error("--context requires bench --model")
     if args.engine!="mlx-lm" and not args.model:
         parser.error("--engine requires --model")
+    if args.engine=="flash" and (str(args.model)!="9b" or args.context):
+        parser.error("--engine flash requires --model 9b and no --context")
     if args.four_bit and not args.model:
         parser.error("--four-bit requires --model")
-    if args.model == Path("9b"):
-        from .backend import NINE
+    if str(args.model) in MODELS:
         if args.four_bit:
-            parser.error("9b is already quantized")
-        args.model = NINE
+            parser.error(f"{args.model} is already quantized")
+        args.model = MODELS[str(args.model)]
     host = doctor()
     if args.command=="doctor":
         print(json.dumps(host,indent=2))
@@ -104,7 +105,11 @@ def main():
         watch.start()
         (out/"config.json").write_text(json.dumps(meta,indent=2))
         from .loop import Own, Cached, Spec
-        model = {"mlx-lm":MLX,"own":Own,"cached":Cached,"spec":Spec}[args.engine](args.model, args.four_bit, watch)
+        if args.engine=="flash":
+            from .flash import Flash as engine
+        else:
+            engine = {"mlx-lm":MLX,"own":Own,"cached":Cached,"spec":Spec}[args.engine]
+        model = engine(args.model, args.four_bit, watch)
         after = memory()
         if after["pressure"] == "warning":
             import time

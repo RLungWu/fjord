@@ -1,0 +1,26 @@
+{
+ "frozen_at": "2026-12-24T03:52:10+08:00",
+ "sha256": {
+  "tasks": "4624a1d0ac8505d13ba9e783aeffc5fe04ea62b3144d5c92b256c9bf535f5043",
+  "fjord/long.py": "e3120e115d163558045d92b9dec44d947f075d7b7070cadb6dbe349214aac5f2",
+  "fjord/tools.py": "ad9d66d1f494fb038204860e6733a1f33fcae2dff29d5d80c2cd5a9a85ba5370",
+  "fjord/loop.py": "2bbb486191d99c68d655745fd871a13a1d4153724fc093065d166dd86f8acd6a",
+  "fjord/backend.py": "83798910a6e7930c15121b89ff16453fc93347f0a295aef1a02eb09dc227b08e",
+  "scripts/run_long.py": "a128cc6f3e674fd894426efd31a5c9e396abb09c9b36a447c417562868ba2944",
+  "scripts/build_long.py": "bf683f1ca49df1d35efa78e167befebefce245fa18fc6db88e181046974d2a69"
+ },
+ "amendments": [
+  {
+   "at": "2026-12-24T05:05:01+08:00",
+   "file": "fjord/backend.py",
+   "old_sha256": "b1b5a2ea11af0f90d8d8e6baeafc433c9d987d62523cdc658db083f2c56bf577",
+   "reason": "35B weights load in steps, loading at once drove memory pressure to critical. 9B path unchanged. Made after the 9B formal runs, before any 35B formal run."
+  },
+  {
+   "at": "2026-12-24T13:44:17+08:00",
+   "file": "fjord/backend.py",
+   "old_sha256": "5e1f56fd2f2a8f1ff73da72f10215c6a545d5339280301d35a5494b0327411a2",
+   "reason": "Added model 35b-ud, loaded in steps like 35b. Tasks, prompt, grading and other models unchanged. Made after the 9b and 35b formal runs, whose results were known."
+  }
+ ]
+}

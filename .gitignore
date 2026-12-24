@@ -11,3 +11,7 @@ results/
 Fjord.zip
 .venv-lm/
 .venv314/
+
+# Local working notes
+PROGRESS.md
+CLAUDE.md

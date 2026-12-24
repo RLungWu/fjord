@@ -1,6 +1,6 @@
 """Where does the time go, and how far is it from what the machine can do?
 
-Usage: python -m scripts.bottleneck
+Usage: python -m scripts.bottleneck [all|width [MODEL]]    (width runs only part 3, default model 9b)
 1. raw:    sustained read bandwidth and matmul rate, no model.
 2. parts:  each component type chained over all its layers, for one token and for 2048.
 3. width:  cost of one forward pass over 1..32 tokens at a 1K context.
@@ -14,18 +14,18 @@ from datetime import datetime
 from pathlib import Path
 from statistics import median
 
-from fjord.backend import NINE
+from fjord.backend import MODELS
 from fjord.host import Watch, doctor, load_guard, memory
 from fjord.loop import Own, new_state, restore, snapshot
 
 
-def main():
+def main(only="all", name="9b"):
     host = doctor()
     if host["pressure"] != "normal" or host["swap_mib"] is None:
         sys.exit("preload memory check")
     import mlx.core as mx
     from mlx.utils import tree_flatten
-    result = dict(host=host, status="measured")
+    result = dict(host=host, status="measured", model=str(MODELS[name]))
 
     def timed(build, repeats=5):
         """Median seconds. build returns lazy arrays, the first run is discarded."""
@@ -37,25 +37,26 @@ def main():
             times.append(time.perf_counter()-start)
         return median(times[1:])
 
-    # 1. Reads only: the reduction output is tiny, 3 GB is far beyond any cache.
-    big = mx.zeros((3, 256, 1024, 1024), dtype=mx.float32)+1
-    mx.eval(big)
-    read = big.nbytes/timed(lambda: mx.max(big))/1e9
-    del big
-    mx.clear_cache()
-    rates = {}
-    for dtype in (mx.float32, mx.float16, mx.bfloat16):
-        a, b = (mx.random.normal((4096, 4096)).astype(dtype) for _ in range(2))
-        mx.eval(a, b)
-        rates[str(dtype).split(".")[-1]] = 2*4096**3/timed(lambda: a@b)/1e12
-        del a, b
-    mx.clear_cache()
-    result["raw"] = dict(read_gb_s=read, matmul_tflops=rates)
-    print("raw", result["raw"], flush=True)
+    if only != "width":
+        # 1. Reads only: the reduction output is tiny, 3 GB is far beyond any cache.
+        big = mx.zeros((3, 256, 1024, 1024), dtype=mx.float32)+1
+        mx.eval(big)
+        read = big.nbytes/timed(lambda: mx.max(big))/1e9
+        del big
+        mx.clear_cache()
+        rates = {}
+        for dtype in (mx.float32, mx.float16, mx.bfloat16):
+            a, b = (mx.random.normal((4096, 4096)).astype(dtype) for _ in range(2))
+            mx.eval(a, b)
+            rates[str(dtype).split(".")[-1]] = 2*4096**3/timed(lambda: a@b)/1e12
+            del a, b
+        mx.clear_cache()
+        result["raw"] = dict(read_gb_s=read, matmul_tflops=rates)
+        print("raw", result["raw"], flush=True)
 
     watch = Watch(host)
     watch.start()
-    model = Own(NINE, False, watch)
+    model = Own(MODELS[name], False, watch)
     guard = load_guard(host, memory())
     if guard["halt_reason"]:
         sys.exit(guard["halt_reason"])
@@ -78,7 +79,7 @@ def main():
 
     # 2. Residual and norm are included in every chained group.
     result["parts"] = {}
-    for T in (1, 2048):
+    for T in (1, 2048) if only != "width" else ():
         time.sleep(15)
         x = mx.random.normal((1, T, 4096)).astype(mx.bfloat16)*0.1
         mx.eval(x)
@@ -101,7 +102,7 @@ def main():
     mx.eval(model.model(mx.random.randint(0, 1000, (1, 1024)), cache=state)[:, -1])
     saved = snapshot(state)
     width = {}
-    for T in (1, 2, 3, 4, 6, 8, 12, 16, 24, 32):
+    for T in (1, 2, 3, 4, 5, 6, 8, 10, 12, 14, 16, 17, 24, 32):
         ids = mx.random.randint(0, 1000, (1, T))
 
         def step():
@@ -133,4 +134,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    main(*sys.argv[1:])
