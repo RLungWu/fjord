@@ -8,7 +8,9 @@ Fjord 是 Apple Silicon 上的多回合推理實驗。用一台無風扇的 M5 M
 
 ## 目前成果
 
-以下皆為實測。各列來自不同實驗，條件與原始數據見 [PROGRESS.md](PROGRESS.md)。
+**最新：** 接上 [DFlash 草稿模型](docs/dflash.zh-TW.md)後，32 題工具任務的總時間由 109 秒降到 57 秒，輸出逐 token 相同（MLX 0.33.0，每題一次，不提供計算機工具）。[做法、成績與失敗紀錄](docs/dflash.zh-TW.md)。
+
+以下皆為實測。各列來自不同實驗，條件見[實驗方法](docs/benchmarks.md)。
 
 **每題時間（32 題中位數）**
 
@@ -17,7 +19,7 @@ Fjord 是 Apple Silicon 上的多回合推理實驗。用一台無風扇的 M5 M
 | 加上跨回合快取 | 7.35 秒 | 5.83 秒 | 31/32 題逐 token 相同 |
 | 再加上推測式解碼 | 5.00 秒 | 3.98 秒 | 32/32 題逐 token 相同 |
 
-兩列分開執行，基準時間因機器狀態而不同，請勿跨列相減。第一組答對 23 → 24 題，extra21 的來源檔名翻轉，不能據此推論準確率改善。第二組兩邊皆答對 24 題。
+兩列使用 MLX 0.32.2，分開執行，基準時間因機器狀態而不同，請勿跨列相減。第一組答對 23 → 24 題，extra21 的來源檔名翻轉，不能據此推論準確率改善。第二組兩邊皆答對 24 題。
 
 ![兩組獨立實驗的每題中位耗時與逐題節省比例](docs/latency.svg)
 
@@ -33,7 +35,7 @@ Fjord 是 Apple Silicon 上的多回合推理實驗。用一台無風扇的 M5 M
 
 **已知限制**
 
-- 推測式解碼靠複製前文來猜，適合短 JSON 和重複原文的任務。一般寫作只有 0.97 到 1.17 倍，用字也可能因兩個候選幾乎同分而不同。
+- `spec` 靠複製前文來猜，適合短 JSON 和重複原文的任務。一般寫作只有 0.97 到 1.17 倍，用字也可能因兩個候選幾乎同分而不同。
 - 9B 常在算對百分比後選錯答案，32 題最多答對 24 題。計算與排序交給程式較可靠。
 - 尚未和 `mlx_lm.server` 對測，它也有跨回合快取。
 
@@ -75,7 +77,8 @@ bin/fjord bench --model 9b --engine spec              # 五題各三次
 | `mlx-lm`（預設） | MLX-LM 原本的生成流程 | 對照基準 |
 | `own` | 自己的生成迴圈，每回合從頭計算 | 驗證與分段計時 |
 | `cached` | 加上跨回合快取 | 一般寫作、長上下文追問 |
-| `spec` | 再加上推測式解碼 | Agent 工具任務 |
+| `spec` | 再加上推測式解碼，複製前文來猜 | Agent 工具任務，不用下載草稿模型 |
+| `flash` | 快取加上 DFlash 草稿模型，僅限 9B，[需另外下載](docs/dflash.zh-TW.md#自己試) | Agent 工具任務，目前最快 |
 
 ### 計算機工具實驗
 
@@ -97,7 +100,9 @@ bin/fjord bench --model 9b --suite full --calculator compare --resume results/<�
 | `sustained` | 連跑十分鐘會降速多少 |
 | `context_limit` | 上下文能放多長 |
 | `compare_engines` | 自己的迴圈是否和 MLX-LM 逐 token 相同 |
-| `compare_cache` | 兩個引擎跑 32 題的速度與輸出差異 |
+| `compare_cache` | 多個引擎跑 32 題的速度與輸出差異 |
+| `compare_flash` | DFlash 在不同內容上的速度 |
+| `compare_slack` | 放寬驗證標準會快多少、錯多少 |
 | `compare_prose` | 一般寫作的生成速度 |
 | `simulate_lookup` | 離線估算不同猜測規則的效果 |
 | `split_margin`、`prose_margin` | 輸出不同時，是捨入還是程式錯誤 |
@@ -114,7 +119,7 @@ bin/fjord bench --model 9b --suite full --calculator compare --resume results/<�
 ## 專案結構
 
 ```
-fjord/      核心程式：loop.py 生成引擎、agent.py 迴圈、tools.py 工具、grading.py 評分、resume.py 續跑
+fjord/      核心程式：loop.py 生成引擎、flash.py DFlash、agent.py 迴圈、tools.py 工具、grading.py 評分、resume.py 續跑
 scripts/    效能量測與比對腳本
 tests/      單元測試
 cases/      32 題測試資料（demo 題在 fixtures/）
@@ -131,6 +136,6 @@ results/    原始實驗紀錄，只存在本機，不進 git
 
 ## 繼續開發
 
-先讀 [CLAUDE.md](CLAUDE.md) 了解目前狀態與下一步，再看 [PROGRESS.md](PROGRESS.md) 的完整實驗紀錄。[SPEC.md](SPEC.md) 是最初規格，[AGENTS.md](AGENTS.md) 是開發約定。
+[SPEC.md](SPEC.md) 是最初規格，[AGENTS.md](AGENTS.md) 是開發約定。
 
 下一步優先和 `mlx_lm.server` 在相同任務與預算下對測。

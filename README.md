@@ -6,6 +6,8 @@ Fjord is an experimental inference runtime for multi-turn LLM tasks on Apple Sil
 
 On a **24 GB M5 MacBook Air**, prompt lookup reduced median task time from **5.00 to 3.98 seconds** across 32 CSV tasks. Both engines produced identical token sequences on all 32 tasks and solved 24. Free-form writing showed little benefit.
 
+**Latest:** a [DFlash](https://github.com/z-lab/dflash) draft model cut total time on 32 tool tasks from **109 to 57 seconds** against the cached engine, with identical tokens (MLX 0.33.0, one run per task, no calculator tool). See the [write-up in Traditional Chinese](docs/dflash.zh-TW.md).
+
 ![Median task times and per-case savings in two independent comparisons](docs/latency.svg)
 
 ## Try it without a model
@@ -69,6 +71,7 @@ flowchart TD
 | `own` | Fjord greedy loop with full prefill each turn |
 | `cached` | Saves attention and recurrent state before the template rewrites the prompt tail. Reuses it only after checking the token prefix. |
 | `spec` | Adds up to two guesses from prior text and verifies them together. Restores the snapshot on a miss. |
+| `flash` | Adds a DFlash draft model that guesses up to 15 tokens per pass. 9B only. Needs a [separate 2.6 GB download](docs/dflash.zh-TW.md#自己試). |
 
 State resets between tasks. The executor restricts file access to small text files in the case directory and records tool outcomes. Optional arithmetic runs in a built-in calculator. Model output never runs as shell commands.
 
@@ -76,4 +79,4 @@ State resets between tasks. The executor restricts file access to small text fil
 
 The [paired experiments](docs/benchmarks.md) compare Fjord engines on one machine and one quantized model. One cache comparison changed a source filename. The writing probes also diverged. No comparison against `mlx_lm.server` has been run. That is the next baseline.
 
-See [generation code](fjord/loop.py), [agent loop](fjord/agent.py), [tool boundaries](fjord/tools.py) and the [experiment log in Traditional Chinese](PROGRESS.md). The MIT license covers Fjord code. Model weights are distributed separately.
+See [generation code](fjord/loop.py), [agent loop](fjord/agent.py), and [tool boundaries](fjord/tools.py). The MIT license covers Fjord code. Model weights are distributed separately.

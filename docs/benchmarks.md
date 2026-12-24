@@ -1,6 +1,6 @@
 # Fjord v0.1 experiments
 
-[English overview](../README.md) · [繁體中文](../README.zh-TW.md) · [Lab notes](../PROGRESS.md)
+[English overview](../README.md) · [繁體中文](../README.zh-TW.md)
 
 ## Tool calls · measured on 2026-12-23
 
